@@ -98,3 +98,4 @@ O servidor nunca confia no preço vindo do cliente: os itens são reconstruídos
 - Troque `data/orders.json` por SQLite/Postgres; o arquivo atende só demonstração e agora guarda dados pessoais (nome, telefone, endereço).
 - Adicione rate limit em `/api/checkout`, estoque real, e-mail de confirmação e impostos.
 - Remova o modo demo mantendo um gateway configurado.
+# Silva-loja-pix
