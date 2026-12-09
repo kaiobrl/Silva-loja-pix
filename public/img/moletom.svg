@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Moletom Eclipse">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece6db"/>
+      <stop offset="1" stop-color="#e0d9cb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="1" stop-color="#f3eee4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="470" r="310" fill="#ddd5c6"/>
+  <circle cx="400" cy="460" r="310" fill="url(#halo)"/>
+  <ellipse cx="400" cy="796" rx="232" ry="34" fill="#c6bcaa" opacity=".6" filter="url(#blur)"/>
+  <g stroke-linejoin="round">
+    <path d="M318 340 C306 270 328 208 400 208 C472 208 494 270 482 340 C470 382 438 402 400 402 C362 402 330 382 318 340 Z" fill="#2f3437" stroke="#1b1f21" stroke-width="7"/>
+    <path d="M352 332 C346 288 362 254 400 254 C438 254 454 288 448 332 C442 360 424 374 400 374 C376 374 358 360 352 332 Z" fill="#e8e1d4" stroke="#1b1f21" stroke-width="6"/>
+    <path d="M318 330 C290 338 268 350 256 364 L190 474 C181 490 187 509 204 516 L250 533 C265 538 280 531 286 516 L302 470 L302 706 C302 726 318 742 338 742 L462 742 C482 742 498 726 498 706 L498 470 L514 516 C520 531 535 538 550 533 L596 516 C613 509 619 490 610 474 L544 364 C532 350 510 338 482 330 C470 356 440 372 400 372 C360 372 330 356 318 330 Z" fill="#2f3437" stroke="#1b1f21" stroke-width="7"/>
+    <path d="M330 344 C344 366 368 378 400 378 C432 378 456 366 470 344" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".5"/>
+    <path d="M342 600 L458 600 C470 600 478 610 476 622 L465 674 C462 687 451 696 438 696 L362 696 C349 696 338 687 335 674 L324 622 C322 610 330 600 342 600 Z" fill="none" stroke="#1b1f21" stroke-width="6"/>
+    <path d="M378 388 C373 424 375 458 372 492" fill="none" stroke="#1b1f21" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="372" cy="501" r="7" fill="#1b1f21"/>
+    <path d="M422 388 C427 424 425 458 428 492" fill="none" stroke="#1b1f21" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="428" cy="501" r="7" fill="#1b1f21"/>
+    <path d="M306 712 C345 724 455 724 494 712" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".35"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".05"/>
+</svg>

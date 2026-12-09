@@ -1,0 +1,32 @@
+[
+  {
+    "id": "moletom-eclipse",
+    "name": "Moletom Eclipse",
+    "description": "Moletom pesado em algodão felpudo 480 g/m², capuz forrado e corte relaxado. Grafite profundo, tingido em lote pequeno.",
+    "price_cents": 100,
+    "image": "/img/moletom.svg",
+    "tag": "Mais vendido"
+  },
+  {
+    "id": "camiseta-sombra",
+    "name": "Camiseta Sombra",
+    "description": "Algodão pima 240 g/m² com caimento reto e gola reforçada. Off-white cru, costura dupla nas mangas.",
+    "price_cents": 200,
+    "image": "/img/camiseta.svg"
+  },
+  {
+    "id": "bone-vertice",
+    "name": "Boné Vértice",
+    "description": "Sarja de algodão com aba curva e fecho de fita. Preto profundo, estrutura leve de seis painéis.",
+    "price_cents": 300,
+    "image": "/img/bone.svg"
+  },
+  {
+    "id": "garrafa-fundo",
+    "name": "Garrafa Fundo",
+    "description": "Aço inox com parede dupla e acabamento fosco. 500 ml, mantém a temperatura por até 12 horas.",
+    "price_cents": 400,
+    "image": "/img/garrafa.svg",
+    "tag": "Novo"
+  }
+]

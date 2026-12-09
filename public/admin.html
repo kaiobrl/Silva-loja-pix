@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>MARÉ — Painel de pedidos</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-top">
+    <a class="admin-brand" href="/">MARÉ <span>painel</span></a>
+    <div class="admin-top-actions">
+      <a class="admin-link" href="/">Ver loja</a>
+      <button class="admin-link" id="logout" type="button" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-login" id="login-view" hidden>
+      <p class="admin-eyebrow">Acesso restrito</p>
+      <h1>Painel de pedidos</h1>
+      <p class="admin-sub">Entre com a senha administrativa para ver clientes, endereços, itens e pagamentos.</p>
+
+      <form class="admin-form" id="login-form">
+        <label>
+          Senha
+          <input id="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="admin-error" id="login-error" role="alert" hidden></p>
+        <button class="admin-primary" type="submit">Entrar</button>
+      </form>
+
+      <p class="admin-note" id="login-note" hidden></p>
+    </section>
+
+    <section id="dash-view" hidden>
+      <div class="admin-heading">
+        <div>
+          <p class="admin-eyebrow">Pedidos</p>
+          <h1>Visão geral</h1>
+        </div>
+        <div class="admin-actions">
+          <button class="admin-secondary" id="refresh" type="button">Atualizar</button>
+          <button class="admin-secondary" id="export" type="button">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="admin-stats">
+        <article class="stat">
+          <span>Pedidos</span>
+          <strong id="stat-orders">0</strong>
+        </article>
+        <article class="stat">
+          <span>Pagos</span>
+          <strong id="stat-paid">0</strong>
+        </article>
+        <article class="stat">
+          <span>Pendentes</span>
+          <strong id="stat-pending">0</strong>
+        </article>
+        <article class="stat">
+          <span>Receita paga</span>
+          <strong id="stat-revenue">R$ 0,00</strong>
+        </article>
+        <article class="stat">
+          <span>Ticket médio pago</span>
+          <strong id="stat-avg">R$ 0,00</strong>
+        </article>
+      </div>
+
+      <div class="admin-filters">
+        <input id="search" type="search" placeholder="Buscar por nome, telefone, endereço ou pedido" />
+        <select id="status-filter" aria-label="Filtrar por status">
+          <option value="all">Todos os status</option>
+          <option value="paid">Pagos</option>
+          <option value="pending">Pendentes</option>
+        </select>
+        <select id="mode-filter" aria-label="Filtrar por pagamento">
+          <option value="all">Todos os meios</option>
+          <option value="mercadopago">Mercado Pago</option>
+          <option value="demo">Demo</option>
+        </select>
+      </div>
+
+      <p class="admin-updated" id="updated"></p>
+      <div class="orders" id="orders"></div>
+      <p class="admin-empty" id="empty" hidden>Nenhum pedido encontrado.</p>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    <span>Dados pessoais — acesso restrito</span>
+    <span id="session-hint"></span>
+  </footer>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Garrafa Fundo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece6db"/>
+      <stop offset="1" stop-color="#e0d9cb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="1" stop-color="#f3eee4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="470" r="310" fill="#ddd5c6"/>
+  <circle cx="400" cy="460" r="310" fill="url(#halo)"/>
+  <ellipse cx="400" cy="770" rx="190" ry="28" fill="#c6bcaa" opacity=".6" filter="url(#blur)"/>
+  <g stroke-linejoin="round">
+    <rect x="370" y="246" width="60" height="74" fill="#134e53" stroke="#0e3438" stroke-width="6"/>
+    <rect x="352" y="196" width="96" height="58" rx="14" fill="#24292b" stroke="#111416" stroke-width="6"/>
+    <path d="M368 210 L368 248 M400 206 L400 250 M432 210 L432 248" fill="none" stroke="#111416" stroke-width="3" opacity=".5"/>
+    <rect x="312" y="300" width="176" height="444" rx="58" fill="#17646b" stroke="#0e3438" stroke-width="7"/>
+    <rect x="340" y="332" width="26" height="372" rx="13" fill="#ffffff" opacity=".14"/>
+    <rect x="438" y="360" width="10" height="310" rx="5" fill="#ffffff" opacity=".08"/>
+    <path d="M366 640 C380 628 394 628 408 640 C422 652 436 652 450 640" fill="none" stroke="#bfe6e2" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+    <path d="M334 706 C380 720 420 720 466 706" fill="none" stroke="#0e3438" stroke-width="4" opacity=".5"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".05"/>
+</svg>

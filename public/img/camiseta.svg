@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Camiseta Sombra">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece6db"/>
+      <stop offset="1" stop-color="#e0d9cb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="1" stop-color="#f3eee4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="470" r="310" fill="#ddd5c6"/>
+  <circle cx="400" cy="460" r="310" fill="url(#halo)"/>
+  <ellipse cx="400" cy="782" rx="214" ry="32" fill="#c6bcaa" opacity=".6" filter="url(#blur)"/>
+  <g stroke-linejoin="round">
+    <path d="M330 306 C302 306 282 314 268 326 L174 374 C162 382 160 398 168 410 L218 470 C226 482 242 485 254 475 L292 444 L292 704 C292 722 306 736 324 736 L476 736 C494 736 508 722 508 704 L508 444 L546 475 C558 485 574 482 582 470 L632 410 C640 398 638 382 626 374 L532 326 C518 314 498 306 470 306 C460 334 434 350 400 350 C366 350 340 334 330 306 Z" fill="#f5f0e6" stroke="#1b1f21" stroke-width="7"/>
+    <path d="M334 312 C344 342 370 358 400 358 C430 358 456 342 466 312" fill="none" stroke="#1b1f21" stroke-width="5"/>
+    <path d="M352 316 C360 336 378 346 400 346 C422 346 440 336 448 316" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".5"/>
+    <path d="M188 402 L232 458" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".35"/>
+    <path d="M612 402 L568 458" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".35"/>
+    <path d="M296 708 C345 718 455 718 504 708" fill="none" stroke="#1b1f21" stroke-width="4" opacity=".35"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".05"/>
+</svg>

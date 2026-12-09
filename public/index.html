@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MARÉ — essenciais para quem vive no profundo</title>
+  <meta name="description" content="Peças pesadas, tingidas em lotes pequenos. Moletom, camiseta, boné e garrafa — coleção 01 da MARÉ." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c0d'/%3E%3Cpath d='M14 38c6-8 12-8 18 0s12 8 18 0' fill='none' stroke='%23ff6b35' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/">MARÉ<span>®</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#loja">Coleção</a>
+      <a href="#manifesto">Manifesto</a>
+    </nav>
+    <button class="cart-button" id="open-cart" type="button" aria-controls="cart-drawer" aria-expanded="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M6 7h12l-1.2 13H7.2L6 7Z" />
+        <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+      </svg>
+      <span>Sacola</span>
+      <span id="cart-count" hidden>0</span>
+    </button>
+  </header>
+
+  <div class="pending-bar" id="pending-bar" hidden>
+    <p id="pending-text">Pedido aguardando confirmação de pagamento.</p>
+    <a id="pending-link" href="/">Verificar pagamento</a>
+    <button class="pending-dismiss" id="pending-dismiss" type="button" aria-label="Dispensar aviso">×</button>
+  </div>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Coleção 01 — maré baixa</p>
+      <h1>O que fica<br />embaixo <em>fica.</em></h1>
+      <p class="lede">Peças pesadas, tingidas em lotes pequenos e cortadas para durar mais que a estação. A superfície muda; o fundo sustenta.</p>
+      <a class="cta" href="#loja">Ver a coleção <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Frete grátis</span><span>·</span>
+          <span>Lotes pequenos</span><span>·</span>
+          <span>Envio para todo o Brasil</span><span>·</span>
+        </div>
+        <div class="marquee-group">
+          <span>Frete grátis</span><span>·</span>
+          <span>Lotes pequenos</span><span>·</span>
+          <span>Envio para todo o Brasil</span><span>·</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="shop" id="loja">
+      <div class="section-head">
+        <h2>Coleção</h2>
+        <p>Peças únicas por lote. Frete grátis para todo o Brasil.</p>
+      </div>
+      <div class="grid" id="product-grid"></div>
+    </section>
+
+    <section class="manifesto" id="manifesto">
+      <div class="manifesto-inner">
+        <blockquote>
+          “A superfície muda o tempo todo.<br />Embaixo, a corrente <em>continua a mesma.</em>”
+        </blockquote>
+        <cite>Manifesto MARÉ — coleção 01</cite>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 MARÉ essentials</span>
+    <span>Feito no Brasil</span>
+  </footer>
+
+  <div class="drawer-overlay" id="drawer-overlay" hidden></div>
+  <aside class="drawer" id="cart-drawer" aria-hidden="true" aria-label="Sacola" inert>
+    <div class="drawer-head">
+      <h2>Sacola</h2>
+      <button class="icon-button" id="close-cart" type="button" aria-label="Fechar sacola">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="drawer-foot">
+      <p class="ship-hint" id="ship-hint"></p>
+      <div class="totals">
+        <div class="row"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+        <div class="row"><span>Frete</span><span id="cart-shipping">—</span></div>
+        <div class="row total"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+      </div>
+      <form class="customer-form" id="customer-form" hidden>
+        <p class="customer-title">Dados para entrega</p>
+        <label>
+          Nome completo
+          <input id="customer-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+        </label>
+        <label>
+          Telefone com DDD
+          <input id="customer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(11) 99999-9999" required />
+        </label>
+        <label>
+          Endereço
+          <textarea id="customer-address" name="address" rows="3" maxlength="300" placeholder="Rua, número, bairro, cidade — CEP" required></textarea>
+        </label>
+        <button class="checkout" id="pay-button" type="submit">Ir para pagamento</button>
+        <button class="link-button" id="back-to-cart" type="button">Voltar para a sacola</button>
+      </form>
+      <button class="checkout" id="checkout-button" type="button" disabled>Finalizar compra</button>
+      <p class="drawer-note" id="payment-note">Pagamento seguro.</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="product-card">
+    <article class="card">
+      <div class="card-media">
+        <img alt="" loading="lazy" />
+        <span class="tag" hidden></span>
+      </div>
+      <div class="card-body">
+        <div class="card-top"><h3></h3></div>
+        <p class="card-desc"></p>
+        <div class="card-bottom">
+          <span class="price"></span>
+          <button class="add" type="button">Adicionar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/js/store.js" type="module"></script>
+</body>
+</html>

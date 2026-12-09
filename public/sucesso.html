@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Pedido — MARÉ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c0d'/%3E%3Cpath d='M14 38c6-8 12-8 18 0s12 8 18 0' fill='none' stroke='%23ff6b35' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/">MARÉ<span>®</span></a>
+    <span class="header-note">Pedido</span>
+  </header>
+
+  <main class="success-page">
+    <section class="success-card">
+      <svg class="status-icon" id="status-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="1.4" />
+        <path id="status-mark" d="M14.5 24.5l6.5 6.5 12.5-14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <p class="eyebrow" id="status-label">Pedido</p>
+      <h1 id="success-title">Carregando…</h1>
+      <p class="lede" id="success-text"></p>
+      <div class="order-meta" id="order-meta" hidden></div>
+      <div class="summary-items" id="summary-items"></div>
+      <div class="totals" id="summary-totals"></div>
+      <div id="success-actions"></div>
+    </section>
+  </main>
+
+  <script src="/js/success.js" type="module"></script>
+</body>
+</html>

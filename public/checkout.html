@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Checkout — MARÉ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c0d'/%3E%3Cpath d='M14 38c6-8 12-8 18 0s12 8 18 0' fill='none' stroke='%23ff6b35' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/">MARÉ<span>®</span></a>
+    <span class="header-note">Checkout</span>
+  </header>
+
+  <main class="checkout-page">
+    <section class="panel">
+      <a class="back-link" href="/">← Voltar à loja</a>
+      <h1>Resumo do pedido</h1>
+      <p class="panel-sub">Confira os itens antes de pagar.</p>
+      <div id="summary-items" class="summary-items"></div>
+      <div id="summary-totals" class="totals summary-totals"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Pagamento</h2>
+      <p class="panel-sub">Cartão de crédito</p>
+      <div class="demo-banner">
+        <strong>Modo demonstração.</strong>
+        <span>Nenhum valor é cobrado. Use o cartão 4242 4242 4242 4242, qualquer validade futura e qualquer CVV.</span>
+      </div>
+      <form id="pay-form" class="pay-form" novalidate>
+        <label>Nome no cartão
+          <input name="cardName" autocomplete="cc-name" placeholder="Como impresso no cartão" />
+        </label>
+        <label>Número do cartão
+          <input name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19" />
+        </label>
+        <div class="field-row">
+          <label>Validade
+            <input name="expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5" />
+          </label>
+          <label>CVV
+            <input name="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" />
+          </label>
+        </div>
+        <p class="form-error" id="pay-error" hidden></p>
+        <button class="checkout" id="pay-button" type="submit" disabled>Carregando…</button>
+      </form>
+      <p class="secure-note">Conexão local — os dados do cartão não saem deste dispositivo.</p>
+    </section>
+  </main>
+
+  <script src="/js/checkout.js" type="module"></script>
+</body>
+</html>

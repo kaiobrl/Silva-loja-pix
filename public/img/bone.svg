@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Boné Vértice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece6db"/>
+      <stop offset="1" stop-color="#e0d9cb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="1" stop-color="#f3eee4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="470" r="310" fill="#ddd5c6"/>
+  <circle cx="400" cy="460" r="310" fill="url(#halo)"/>
+  <ellipse cx="400" cy="690" rx="235" ry="30" fill="#c6bcaa" opacity=".6" filter="url(#blur)"/>
+  <g stroke-linejoin="round">
+    <path d="M210 495 C208 380 260 285 350 282 C425 280 480 330 492 420 C498 452 492 478 480 495 Z" fill="#202527" stroke="#111416" stroke-width="7"/>
+    <path d="M290 300 C262 355 250 425 250 492" fill="none" stroke="#111416" stroke-width="4" opacity=".55"/>
+    <path d="M410 290 C442 340 462 415 468 478" fill="none" stroke="#111416" stroke-width="4" opacity=".55"/>
+    <path d="M252 380 C278 325 316 297 365 290" fill="none" stroke="#3a4144" stroke-width="8" opacity=".4" stroke-linecap="round"/>
+    <circle cx="350" cy="282" r="10" fill="#2b3134" stroke="#111416" stroke-width="4"/>
+    <path d="M440 462 C500 460 560 474 576 496 C582 506 574 516 560 520 C520 532 470 530 440 512 Z" fill="#191d1f" stroke="#111416" stroke-width="7"/>
+    <path d="M452 486 C505 494 548 502 570 506" fill="none" stroke="#111416" stroke-width="3" opacity=".4"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".05"/>
+</svg>
