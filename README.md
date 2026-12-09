@@ -99,3 +99,4 @@ O servidor nunca confia no preço vindo do cliente: os itens são reconstruídos
 - Adicione rate limit em `/api/checkout`, estoque real, e-mail de confirmação e impostos.
 - Remova o modo demo mantendo um gateway configurado.
 # Silva-loja-pix
+# Silva-loja-pix
