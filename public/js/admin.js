@@ -142,6 +142,7 @@ function filteredOrders() {
     const haystack = [
       order.id,
       customer.name,
+      customer.email,
       customer.phone,
       customer.address,
       ...(order.items || []).map((item) => item.name),
@@ -181,8 +182,9 @@ function orderCard(order) {
   customerBlock.appendChild(node('h3', null, 'Cliente'));
   const customer = order.customer;
   if (customer) {
+    customerBlock.appendChild(node('p', 'order-name', customer.name || '—'));
+    if (customer.email) customerBlock.appendChild(node('p', 'order-email', customer.email));
     customerBlock.append(
-      node('p', 'order-name', customer.name || '—'),
       node('p', 'order-phone', formatPhone(customer.phone)),
       node('p', 'order-address', customer.address || '—'),
     );
@@ -216,7 +218,7 @@ function orderCard(order) {
   const meta = node('dl', 'order-meta');
   meta.append(
     metaRow('Meio', modeLabel(order.mode)),
-    metaRow('Preferência', order.mp_preference_id || '—', true),
+    metaRow('Pedido MP', order.mp_order_id || order.mp_preference_id || '—', true),
     metaRow('Pagamento', order.mp_payment_id || '—', true),
     metaRow('Status MP', order.mp_payment_status_detail || order.mp_payment_status || '—'),
     metaRow('Método', order.mp_payment_method || '—'),
@@ -249,8 +251,8 @@ function exportCsv() {
   }
 
   const header = [
-    'Pedido', 'Criado em', 'Status', 'Meio', 'Cliente', 'Telefone', 'Endereço',
-    'Itens', 'Subtotal', 'Frete', 'Total', 'Pago em', 'Preferência MP', 'Pagamento MP', 'Status MP', 'Método MP',
+    'Pedido', 'Criado em', 'Status', 'Meio', 'Cliente', 'E-mail', 'Telefone', 'Endereço',
+    'Itens', 'Subtotal', 'Frete', 'Total', 'Pago em', 'Pedido MP', 'Preferência MP', 'Pagamento MP', 'Status MP', 'Método MP',
   ];
 
   const moneyCsv = (cents) => ((Number(cents) || 0) / 100).toFixed(2).replace('.', ',');
@@ -263,6 +265,7 @@ function exportCsv() {
       statusLabel(order.status),
       modeLabel(order.mode),
       customer.name || '',
+      customer.email || '',
       formatPhone(customer.phone),
       customer.address || '',
       (order.items || []).map((item) => `${item.qty}x ${item.name}`).join(' | '),
@@ -270,6 +273,7 @@ function exportCsv() {
       moneyCsv(order.shipping_cents),
       moneyCsv(order.total_cents),
       order.paid_at ? formatDate(order.paid_at) : '',
+      order.mp_order_id || '',
       order.mp_preference_id || '',
       order.mp_payment_id || '',
       order.mp_payment_status_detail || order.mp_payment_status || '',

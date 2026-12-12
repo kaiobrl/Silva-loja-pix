@@ -20,6 +20,7 @@ const refs = {
   form: document.getElementById('customer-form'),
   customerName: document.getElementById('customer-name'),
   customerPhone: document.getElementById('customer-phone'),
+  customerEmail: document.getElementById('customer-email'),
   customerAddress: document.getElementById('customer-address'),
   pay: document.getElementById('pay-button'),
   back: document.getElementById('back-to-cart'),
@@ -104,6 +105,7 @@ function loadCustomer() {
     if (!raw || typeof raw !== 'object') return null;
     return {
       name: typeof raw.name === 'string' ? raw.name : '',
+      email: typeof raw.email === 'string' ? raw.email : '',
       phone: typeof raw.phone === 'string' ? raw.phone : '',
       address: typeof raw.address === 'string' ? raw.address : '',
     };
@@ -131,6 +133,7 @@ function formatPhone(value) {
 function customerFromForm() {
   return {
     name: refs.customerName.value.trim().replace(/\s+/g, ' '),
+    email: refs.customerEmail.value.trim().toLowerCase(),
     phone: refs.customerPhone.value.replace(/\D/g, ''),
     address: refs.customerAddress.value.trim().replace(/\s+/g, ' '),
   };
@@ -138,6 +141,9 @@ function customerFromForm() {
 
 function validateCustomer(customer) {
   if (customer.name.length < 2) return { error: 'Informe seu nome completo.', field: refs.customerName };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)) {
+    return { error: 'Informe um e-mail válido.', field: refs.customerEmail };
+  }
   if (customer.phone.length < 10 || customer.phone.length > 11) {
     return { error: 'Informe o telefone com DDD.', field: refs.customerPhone };
   }
@@ -149,6 +155,7 @@ function prefillCustomer() {
   const saved = loadCustomer();
   if (!saved) return;
   if (!refs.customerName.value) refs.customerName.value = saved.name;
+  if (!refs.customerEmail.value) refs.customerEmail.value = saved.email;
   if (!refs.customerPhone.value) refs.customerPhone.value = formatPhone(saved.phone);
   if (!refs.customerAddress.value) refs.customerAddress.value = saved.address;
 }

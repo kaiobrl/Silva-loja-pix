@@ -352,8 +352,13 @@
 }
 
 .order-phone,
+.order-email,
 .order-address {
   color: var(--muted);
+}
+
+.order-email {
+  overflow-wrap: anywhere;
 }
 
 .order-items {

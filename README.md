@@ -1,6 +1,11 @@
-# MARÉ — loja com checkout integrado
+# MARÉ — loja com checkout Mercado Pago
 
-Loja completa com catálogo, sacola persistente, frete calculado no servidor e checkout pronto para Mercado Pago. Sem framework e sem build: Node.js + Express no backend, HTML/CSS/JS puro no front.
+Loja completa com catálogo, sacola persistente, frete calculado no servidor e checkout integrado ao **Mercado Pago (Checkout Pro via Orders API)**. Sem framework e sem build: Node.js + Express no backend, HTML/CSS/JS puro no front.
+
+## Requisitos
+
+- Node.js 18 ou superior (usa `fetch` global e `AbortSignal.timeout`).
+- Conta no Mercado Pago com credenciais de produção para cobrar de verdade.
 
 ## Rodar
 
@@ -9,52 +14,83 @@ npm install
 npm start
 ```
 
-A loja sobe em `http://localhost:4173` — a `.env` local aponta para 4173 porque a porta 3000 já está ocupada nesta máquina. Para outra porta, edite `PORT` e `BASE_URL` na `.env`.
+A loja sobe em `http://localhost:4173` (porta definida em `PORT`). Nesta máquina a porta 3000 já está ocupada por outro serviço, por isso o `.env` usa 4173.
 
-O gateway é escolhido pelas credenciais presentes na `.env`: **Mercado Pago** quando `MERCADO_PAGO_ACCESS_TOKEN` estiver definido; caso contrário, **demo**. No modo demo, o checkout é uma página local que simula a aprovação do cartão (`4242 4242 4242 4242`, qualquer validade futura e CVV). Nenhum valor é cobrado.
+O gateway é escolhido automaticamente pelas credenciais:
 
-## Mercado Pago (padrão)
+- **Mercado Pago** quando `MERCADO_PAGO_ACCESS_TOKEN` estiver definido;
+- **demo** quando não houver token — o checkout é uma página local que simula a aprovação do cartão (`4242 4242 4242 4242`, qualquer validade futura e CVV). Nenhum valor é cobrado.
 
-1. Na `.env`:
+## Configuração (`.env`)
 
-   ```env
-   BASE_URL=http://localhost:4173
-   MERCADO_PAGO_ACCESS_TOKEN=APP_USR-...
-   MERCADO_PAGO_PUBLIC_KEY=APP_USR-...
-   MERCADO_PAGO_SANDBOX=true
-   MERCADO_PAGO_WEBHOOK_SECRET=
-   ```
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `PORT` | não | Porta do servidor (padrão `3000`; o `.env` deste projeto usa `4173`). |
+| `BASE_URL` | sim | URL pública da loja, sem barra final. Em produção precisa ser **HTTPS**. |
+| `TRUST_PROXY` | não | Só defina se houver proxy reverso na frente (`1`, `true`, `loopback, 10.0.0.0/8`). Sem proxy, deixe vazio para o `req.ip` vir do socket. |
+| `MERCADO_PAGO_ACCESS_TOKEN` | sim | Access Token de produção (`APP_USR-...`). Fica **somente no servidor**. |
+| `MERCADO_PAGO_PUBLIC_KEY` | não | Public Key (`APP_USR-...`); não é usada pelo fluxo atual de redirect, mas fica disponível. |
+| `MERCADO_PAGO_SANDBOX` | não | `false` em produção; `true` para credenciais de teste. |
+| `MERCADO_PAGO_3DS` | não | `true` (padrão) ativa 3DS com `liability_shift: required`; `false` desativa. |
+| `MERCADO_PAGO_WEBHOOK_SECRET` | recomendada | Segredo da assinatura `x-signature` do webhook. Sem ele, a assinatura não é validada. |
+| `ADMIN_PASSWORD` | sim (para o painel) | Senha forte do painel `/admin`. Vazio = painel desativado. |
 
-   As credenciais ficam em [Suas integrações](https://www.mercadopago.com.br/developers/panel/app). O access token só existe no servidor; a public key pode ir ao navegador.
+Nunca versione o `.env` (ele já está no `.gitignore`). Em plataformas de deploy, use as variáveis de ambiente do painel.
 
-2. Reinicie com `npm start`. O checkout cria uma preferência de **Checkout Pro** com os itens recalculados no servidor, frete como item adicional, `external_reference` igual ao pedido e redireciona para o checkout hospedado (sandbox quando `MERCADO_PAGO_SANDBOX=true`).
+## Pagamento com Mercado Pago
 
-3. **Teste local:** o Mercado Pago só aceita `back_urls` públicas em HTTPS. Em `localhost` ele descarta os retornos, então a loja guarda o pedido pendente no navegador e mostra a barra “aguardando confirmação” na vitrine; ao voltar, o servidor consulta `/v1/payments/search` pelo `external_reference` e confirma o pedido. Para testar o retorno automático e o webhook de verdade, exponha a porta com um túnel HTTPS e use essa URL como `BASE_URL`:
+O checkout cria uma **order** em `POST /v1/orders` e redireciona o comprador para `checkout_url`. O pedido enviado inclui:
 
-   ```bash
-   cloudflared tunnel --url http://localhost:4173
-   # em outro terminal:
-   BASE_URL=https://sua-url.trycloudflare.com npm start
-   ```
+- itens e frete recalculados no servidor (o cliente nunca define preço);
+- `external_reference` = ID interno do pedido;
+- `payer.email`, `first_name`, `last_name` e telefone do cliente;
+- `config.statement_descriptor` (configurável em `data/store.json`);
+- `config.online.success_url`, `failure_url`, `pending_url` e `auto_return` (quando `BASE_URL` é HTTPS);
+- `config.online.transaction_security` com `validation: on_fraud_risk` e `liability_shift: required`;
+- `X-Idempotency-Key` para evitar orders duplicadas em retries.
 
-   Pague no checkout sandbox com um **usuário de teste comprador** e os [cartões de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro/additional-content/test-cards) oficiais (ex.: Mastercard `5031 4332 1540 6351`, CVV `123`, validade futura). Credenciais `APP_USR` de usuário de teste servem para o Checkout Pro; a API de Payments recusa esse token com “Unauthorized use of live credentials” — o fluxo válido é o checkout hospedado.
+O servidor confere **valor e moeda** da order/pagamento antes de marcar o pedido como pago.
 
-4. **Webhook:** `POST /api/webhook/mercadopago` recebe as notificações de pagamento, busca o pagamento na API e marca o pedido como pago. Se definir `MERCADO_PAGO_WEBHOOK_SECRET`, a assinatura `x-signature` passa a ser validada (HMAC SHA-256 de `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`). Com a URL local, o webhook não chega — a página de sucesso e a vitrine reconciliam por consulta direta.
+### Webhook
+
+`POST /api/webhook/mercadopago` aceita notificações de **Order** (`type=order`, evento `order.processed`) e também de payment (legado).
+
+1. No painel do Mercado Pago, cadastre a URL `https://SEU-DOMINIO/api/webhook/mercadopago`.
+2. Selecione o evento **Order (Mercado Pago)**.
+3. Copie o segredo para `MERCADO_PAGO_WEBHOOK_SECRET`.
+
+A assinatura é validada com HMAC SHA-256 de `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`. Ao receber a notificação, o servidor busca `GET /v1/orders/{id}`, confere o valor e confirma o pedido.
+
+### Teste local
+
+O Mercado Pago descarta back URLs que não sejam HTTPS. Em `localhost`, a loja guarda o pedido pendente no navegador e mostra a barra “aguardando confirmação”; ao voltar, o servidor consulta `GET /v1/orders/{id}` e reconcilia. Para testar retorno automático e webhook de verdade, exponha a porta com um túnel HTTPS:
+
+```bash
+cloudflared tunnel --url http://localhost:4173
+# em outro terminal:
+BASE_URL=https://sua-url.trycloudflare.com npm start
+```
+
+Pague com um **usuário de teste comprador** e os [cartões de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro/additional-content/test-cards) oficiais (ex.: Mastercard `5031 4332 1540 6351`, CVV `123`, validade futura).
+
+## Modo demo
+
+Sem `MERCADO_PAGO_ACCESS_TOKEN`, o checkout abre `checkout.html`, valida um cartão fictício e confirma o pedido via `POST /api/demo/pay`. O modo demo só atende pedidos criados em `mode: demo` e não cobra nada.
 
 ## Painel administrativo
 
-Acesse `http://localhost:4173/admin` e entre com a senha definida em `ADMIN_PASSWORD` na `.env`. A sessão dura 12 horas em cookie `HttpOnly`/`SameSite=Strict` (com `Secure` quando `BASE_URL` é HTTPS). Após 5 tentativas erradas, o login fica bloqueado por 15 minutos por IP.
+Acesse `/admin` e entre com `ADMIN_PASSWORD`. A sessão dura 12 horas em cookie `HttpOnly`/`SameSite=Strict` (com `Secure` quando `BASE_URL` é HTTPS). Após 5 tentativas erradas, o login fica bloqueado por 15 minutos por IP.
 
-O painel mostra todos os pedidos com cliente, telefone, endereço, itens, subtotal, frete, total, status, datas e dados do Mercado Pago (preferência, pagamento e método). Inclui estatísticas (pedidos, pagos, pendentes, receita paga, ticket médio), busca, filtro por status/meio de pagamento e exportação CSV.
+O painel mostra cliente, e-mail, telefone, endereço, itens, subtotal, frete, total, status, datas e dados do Mercado Pago (order, pagamento e método). Inclui estatísticas (pedidos, pagos, pendentes, receita paga, ticket médio), busca, filtros e exportação CSV.
 
 ## Estrutura
 
 ```
 server.js              API + servidor estático
-data/store.json        nome, tagline, moeda
+data/store.json        nome, tagline, moeda e statement_descriptor
 data/products.json     catálogo (preços em centavos)
 data/orders.json       pedidos persistidos (criado em runtime)
-public/index.html      vitrine + sacola
+public/index.html      vitrine + sacola + dados de entrega (nome, telefone, e-mail, endereço)
 public/checkout.html   checkout demo
 public/sucesso.html    confirmação do pedido
 public/admin.html      painel de pedidos
@@ -72,9 +108,9 @@ public/img/*.svg       arte dos produtos
 | Método | Rota | O que faz |
 |---|---|---|
 | GET | `/api/store` | catálogo, regra de frete e modo de pagamento |
-| POST | `/api/checkout` | valida itens e dados do cliente (nome, telefone, endereço), recalcula preços, cria o pedido e devolve a URL de pagamento |
+| POST | `/api/checkout` | valida itens e dados do cliente (nome, e-mail, telefone, endereço), recalcula preços, cria o pedido e devolve a URL de pagamento |
 | GET | `/api/orders/:id` | status do pedido; reconcilia Mercado Pago se estiver pendente |
-| POST | `/api/webhook/mercadopago` | confirma pagamentos do Mercado Pago (assinatura opcional) |
+| POST | `/api/webhook/mercadopago` | confirma orders/pagamentos do Mercado Pago (assinatura opcional) |
 | POST | `/api/demo/pay` | confirma o pagamento simulado (só no modo demo) |
 | GET | `/api/admin/session` | informa se a sessão do painel está autenticada |
 | POST | `/api/admin/login` | valida `ADMIN_PASSWORD` e cria a sessão do painel |
@@ -86,17 +122,25 @@ O servidor nunca confia no preço vindo do cliente: os itens são reconstruídos
 ## Editar a loja
 
 - Produtos: `data/products.json` (`id`, `name`, `description`, `price_cents`, `image`, `tag`).
-- Nome, tagline e moeda: `data/store.json`.
+- Nome, tagline, moeda e `statement_descriptor`: `data/store.json`.
 - Frete: constante `shipping` em `server.js` (hoje `free_threshold_cents: 0`, `fee_cents: 0`).
 - Cores, tipografia e layout: `public/css/styles.css`.
 
+## Segurança e persistência
+
+- Rate limit em memória por IP em `/api/checkout` (30/15min), `/api/orders/:id` (120/min) e `/api/demo/pay` (30/15min).
+- Login do painel com bloqueio por IP e verificação de senha em tempo constante.
+- `orders.json` é gravado de forma atômica (`tmp` + `rename`); um arquivo inválido é preservado como `.corrupt-<timestamp>` em vez de ser apagado.
+- Falhas de escrita retornam 500 sem derrubar o processo; a fila de gravação se recupera.
+- Todo pedido passa por conferência de valor/moeda no Mercado Pago antes de ser marcado como pago.
+
 ## Antes de produção
 
-- Use as credenciais de produção da conta real e defina `MERCADO_PAGO_SANDBOX=false`.
-- Configure `BASE_URL` com o domínio HTTPS final e cadastre o webhook no painel do Mercado Pago (ou defina `MERCADO_PAGO_WEBHOOK_SECRET`).
-- Defina um `ADMIN_PASSWORD` forte e mantenha o painel em HTTPS — o cookie de sessão passa a usar `Secure` automaticamente.
-- Troque `data/orders.json` por SQLite/Postgres; o arquivo atende só demonstração e agora guarda dados pessoais (nome, telefone, endereço).
-- Adicione rate limit em `/api/checkout`, estoque real, e-mail de confirmação e impostos.
+- Use credenciais de **produção** e `MERCADO_PAGO_SANDBOX=false`.
+- Configure `BASE_URL` com o domínio HTTPS final e `TRUST_PROXY` se houver proxy reverso.
+- Cadastre o webhook no painel do Mercado Pago (evento **Order**) e defina `MERCADO_PAGO_WEBHOOK_SECRET`.
+- Defina um `ADMIN_PASSWORD` forte.
+- Não versione o `.env` e mantenha o Access Token em segredo (rotacione se ele for exposto).
+- Troque `data/orders.json` por SQLite/Postgres; o arquivo atende só demonstração e guarda dados pessoais (nome, e-mail, telefone, endereço).
+- Adicione estoque real, e-mail de confirmação, impostos e um store compartilhado para o rate limit se rodar em várias instâncias.
 - Remova o modo demo mantendo um gateway configurado.
-# Silva-loja-pix
-# Silva-loja-pix
