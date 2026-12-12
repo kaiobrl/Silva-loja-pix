@@ -2,7 +2,7 @@
 
 # --- CONFIGURAÇÕES ---
 BRANCH="main" # Altere para "master" se o seu repositório usar esse nome
-REPO_SSH="git@github.com:kaiobrl/Silva-loja-pix.git" # Usado apenas se o repo ainda não estiver vinculado
+REPO_SSH="https://github.com/kaiobrl/Silva-loja-pix.git" # Usado apenas se o repo ainda não estiver vinculado
 # ---------------------
 
 # 1. Garante que o ssh-agent esteja ativo na sessão
