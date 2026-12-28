@@ -1,4 +1,4 @@
-# MARÉ — loja com checkout Mercado Pago
+# BRL.dev — loja com checkout Mercado Pago
 
 Loja completa com catálogo, sacola persistente, frete calculado no servidor e checkout integrado ao **Mercado Pago (Checkout Pro via Orders API)**. Sem framework e sem build: Node.js + Express no backend, HTML/CSS/JS puro no front.
 
@@ -16,10 +16,7 @@ npm start
 
 A loja sobe em `http://localhost:4173` (porta definida em `PORT`). Nesta máquina a porta 3000 já está ocupada por outro serviço, por isso o `.env` usa 4173.
 
-O gateway é escolhido automaticamente pelas credenciais:
-
-- **Mercado Pago** quando `MERCADO_PAGO_ACCESS_TOKEN` estiver definido;
-- **demo** quando não houver token — o checkout é uma página local que simula a aprovação do cartão (`4242 4242 4242 4242`, qualquer validade futura e CVV). Nenhum valor é cobrado.
+O checkout usa exclusivamente o **Mercado Pago**. Sem `MERCADO_PAGO_ACCESS_TOKEN`, o servidor sobe com aviso e o checkout de pedidos pagos responde indisponível (pedidos de valor zero continuam sendo confirmados).
 
 ## Configuração (`.env`)
 
@@ -73,10 +70,6 @@ BASE_URL=https://sua-url.trycloudflare.com npm start
 
 Pague com um **usuário de teste comprador** e os [cartões de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro/additional-content/test-cards) oficiais (ex.: Mastercard `5031 4332 1540 6351`, CVV `123`, validade futura).
 
-## Modo demo
-
-Sem `MERCADO_PAGO_ACCESS_TOKEN`, o checkout abre `checkout.html`, valida um cartão fictício e confirma o pedido via `POST /api/demo/pay`. O modo demo só atende pedidos criados em `mode: demo` e não cobra nada.
-
 ## Painel administrativo
 
 Acesse `/admin` e entre com `ADMIN_PASSWORD`. A sessão dura 12 horas em cookie `HttpOnly`/`SameSite=Strict` (com `Secure` quando `BASE_URL` é HTTPS). Após 5 tentativas erradas, o login fica bloqueado por 15 minutos por IP.
@@ -89,13 +82,12 @@ O painel mostra cliente, e-mail, telefone, endereço, itens, subtotal, frete, to
 server.js              API + servidor estático
 data/store.json        nome, tagline, moeda e statement_descriptor
 data/products.json     catálogo (preços em centavos)
+data/services.json     serviços exibidos na vitrine (faixas de preço em centavos)
 data/orders.json       pedidos persistidos (criado em runtime)
-public/index.html      vitrine + sacola + dados de entrega (nome, telefone, e-mail, endereço)
-public/checkout.html   checkout demo
+public/index.html      vitrine + serviços + sacola + dados de entrega (nome, telefone, e-mail, endereço)
 public/sucesso.html    confirmação do pedido
 public/admin.html      painel de pedidos
 public/js/store.js     carrinho, render, redirecionamento, pedido pendente
-public/js/checkout.js  validação de cartão e pagamento demo
 public/js/success.js   status do pedido com polling
 public/js/admin.js     login, filtros, estatísticas e CSV do painel
 public/css/styles.css  visual da loja
@@ -107,11 +99,10 @@ public/img/*.svg       arte dos produtos
 
 | Método | Rota | O que faz |
 |---|---|---|
-| GET | `/api/store` | catálogo, regra de frete e modo de pagamento |
+| GET | `/api/store` | catálogo, serviços e regra de frete |
 | POST | `/api/checkout` | valida itens e dados do cliente (nome, e-mail, telefone, endereço), recalcula preços, cria o pedido e devolve a URL de pagamento |
 | GET | `/api/orders/:id` | status do pedido; reconcilia Mercado Pago se estiver pendente |
 | POST | `/api/webhook/mercadopago` | confirma orders/pagamentos do Mercado Pago (assinatura opcional) |
-| POST | `/api/demo/pay` | confirma o pagamento simulado (só no modo demo) |
 | GET | `/api/admin/session` | informa se a sessão do painel está autenticada |
 | POST | `/api/admin/login` | valida `ADMIN_PASSWORD` e cria a sessão do painel |
 | POST | `/api/admin/logout` | encerra a sessão do painel |
@@ -119,16 +110,19 @@ public/img/*.svg       arte dos produtos
 
 O servidor nunca confia no preço vindo do cliente: os itens são reconstruídos a partir de `data/products.json`, com quantidade limitada a 10 por item. Frete grátis em todos os pedidos (`shipping` zerado em `server.js`).
 
+Pedidos com total zero (ex.: apenas o Certificado SSL gratuito) são marcados como pagos automaticamente e levam direto à página de confirmação. Em pedidos pagos, itens de preço zero não são enviados ao Mercado Pago, que exige itens com valor positivo.
+
 ## Editar a loja
 
-- Produtos: `data/products.json` (`id`, `name`, `description`, `price_cents`, `image`, `tag`).
+- Produtos: `data/products.json` (`id`, `name`, `description`, `price_cents`, `image`, `tag`; opcionais `price_label` para exibir a faixa no card e `unit` para o período na sacola, ex.: `por mês`). O valor cobrado é `price_cents` (o inicial da faixa).
+- Serviços e valores: `data/services.json` (`id`, `name`, `description`, `price_min_cents`, `price_max_cents`).
 - Nome, tagline, moeda e `statement_descriptor`: `data/store.json`.
 - Frete: constante `shipping` em `server.js` (hoje `free_threshold_cents: 0`, `fee_cents: 0`).
 - Cores, tipografia e layout: `public/css/styles.css`.
 
 ## Segurança e persistência
 
-- Rate limit em memória por IP em `/api/checkout` (30/15min), `/api/orders/:id` (120/min) e `/api/demo/pay` (30/15min).
+- Rate limit em memória por IP em `/api/checkout` (30/15min) e `/api/orders/:id` (120/min).
 - Login do painel com bloqueio por IP e verificação de senha em tempo constante.
 - `orders.json` é gravado de forma atômica (`tmp` + `rename`); um arquivo inválido é preservado como `.corrupt-<timestamp>` em vez de ser apagado.
 - Falhas de escrita retornam 500 sem derrubar o processo; a fila de gravação se recupera.
@@ -141,6 +135,5 @@ O servidor nunca confia no preço vindo do cliente: os itens são reconstruídos
 - Cadastre o webhook no painel do Mercado Pago (evento **Order**) e defina `MERCADO_PAGO_WEBHOOK_SECRET`.
 - Defina um `ADMIN_PASSWORD` forte.
 - Não versione o `.env` e mantenha o Access Token em segredo (rotacione se ele for exposto).
-- Troque `data/orders.json` por SQLite/Postgres; o arquivo atende só demonstração e guarda dados pessoais (nome, e-mail, telefone, endereço).
+- Troque `data/orders.json` por SQLite/Postgres; o arquivo atende só uso simples e guarda dados pessoais (nome, e-mail, telefone, endereço).
 - Adicione estoque real, e-mail de confirmação, impostos e um store compartilhado para o rate limit se rodar em várias instâncias.
-- Remova o modo demo mantendo um gateway configurado.

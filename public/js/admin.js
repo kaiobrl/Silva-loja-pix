@@ -56,7 +56,7 @@ function statusLabel(status) {
 }
 
 function modeLabel(mode) {
-  return { mercadopago: 'Mercado Pago', demo: 'Demo' }[mode] || mode || '—';
+  return { mercadopago: 'Mercado Pago' }[mode] || mode || '—';
 }
 
 async function api(url, options = {}) {
@@ -287,7 +287,7 @@ function exportCsv() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `mare-pedidos-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `brldev-pedidos-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();

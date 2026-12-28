@@ -1,32 +1,52 @@
 [
   {
-    "id": "moletom-eclipse",
-    "name": "Moletom Eclipse",
-    "description": "Moletom pesado em algodão felpudo 480 g/m², capuz forrado e corte relaxado. Grafite profundo, tingido em lote pequeno.",
-    "price_cents": 100,
-    "image": "/img/moletom.svg",
-    "tag": "Mais vendido"
+    "id": "dominio",
+    "name": "Domínio",
+    "description": "Registro de domínio com DNS configurado e renovação anual. Valor inicial de R$ 19,99 por ano.",
+    "price_cents": 1999,
+    "price_label": "R$ 19,99 a R$ 40 por ano",
+    "unit": "por ano",
+    "image": "/img/dominio.svg",
+    "tag": "Serviço"
   },
   {
-    "id": "camiseta-sombra",
-    "name": "Camiseta Sombra",
-    "description": "Algodão pima 240 g/m² com caimento reto e gola reforçada. Off-white cru, costura dupla nas mangas.",
-    "price_cents": 200,
-    "image": "/img/camiseta.svg"
+    "id": "hospedagem",
+    "name": "Hospedagem",
+    "description": "Hospedagem com backup, certificado SSL e suporte técnico. Valor inicial de R$ 30 por mês.",
+    "price_cents": 3000,
+    "price_label": "R$ 30 a R$ 500 por mês",
+    "unit": "por mês",
+    "image": "/img/hospedagem.svg",
+    "tag": "Serviço"
   },
   {
-    "id": "bone-vertice",
-    "name": "Boné Vértice",
-    "description": "Sarja de algodão com aba curva e fecho de fita. Preto profundo, estrutura leve de seis painéis.",
-    "price_cents": 300,
-    "image": "/img/bone.svg"
+    "id": "manutencao",
+    "name": "Manutenção",
+    "description": "Atualizações, monitoramento e suporte contínuo do seu site. Valor inicial de R$ 200 por mês.",
+    "price_cents": 20000,
+    "price_label": "R$ 200 a R$ 1.000 por mês",
+    "unit": "por mês",
+    "image": "/img/manutencao.svg",
+    "tag": "Serviço"
   },
   {
-    "id": "garrafa-fundo",
-    "name": "Garrafa Fundo",
-    "description": "Aço inox com parede dupla e acabamento fosco. 500 ml, mantém a temperatura por até 12 horas.",
-    "price_cents": 400,
-    "image": "/img/garrafa.svg",
-    "tag": "Novo"
+    "id": "certificado-ssl",
+    "name": "Certificado SSL",
+    "description": "Instalação e renovação de certificado SSL para o seu site. A opção gratuita sai por R$ 0,00.",
+    "price_cents": 0,
+    "price_label": "Gratuito a R$ 500 por ano",
+    "unit": "por ano",
+    "image": "/img/ssl.svg",
+    "tag": "Serviço"
+  },
+  {
+    "id": "design-desenvolvimento",
+    "name": "Design e Desenvolvimento",
+    "description": "Projeto e desenvolvimento de site ou loja virtual sob medida, da concepção à publicação. Valor inicial de R$ 2.500.",
+    "price_cents": 250000,
+    "price_label": "R$ 2.500 a R$ 60.000",
+    "unit": "",
+    "image": "/img/design.svg",
+    "tag": "Serviço"
   }
 ]

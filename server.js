@@ -1,6 +1,6 @@
 // language: JavaScript, file: server.js, runtime: Node 18+
-// MARÉ — catálogo, sacola e checkout integrado.
-// Pagamento: Mercado Pago Checkout Pro ou demo local.
+// BRL.dev — catálogo, sacola e checkout integrado.
+// Pagamento: Mercado Pago Checkout Pro (Orders API).
 import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
@@ -32,16 +32,15 @@ const mpSandbox = process.env.MERCADO_PAGO_SANDBOX !== 'false';
 const mp3ds = process.env.MERCADO_PAGO_3DS !== 'false';
 const mpApi = 'https://api.mercadopago.com';
 
-const gateway = mpAccessToken ? 'mercadopago' : 'demo';
-
 const adminPassword = process.env.ADMIN_PASSWORD?.trim() || '';
-const ADMIN_COOKIE = 'mare_admin';
+const ADMIN_COOKIE = 'brldev_admin';
 const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 5;
 
 const store = JSON.parse(await readFile(path.join(root, 'data/store.json'), 'utf8'));
 const products = JSON.parse(await readFile(path.join(root, 'data/products.json'), 'utf8'));
+const services = JSON.parse(await readFile(path.join(root, 'data/services.json'), 'utf8'));
 const catalog = new Map(products.map((product) => [product.id, product]));
 const shipping = { free_threshold_cents: 0, fee_cents: 0 };
 const ordersFile = path.join(root, 'data/orders.json');
@@ -347,7 +346,7 @@ function parseCookies(req) {
 }
 
 function adminSignature(expiresAt) {
-  return createHmac('sha256', adminPassword).update(`mare-admin:${expiresAt}`).digest('hex');
+  return createHmac('sha256', adminPassword).update(`brldev-admin:${expiresAt}`).digest('hex');
 }
 
 function adminCookie(expiresAt) {
@@ -372,7 +371,7 @@ function isAdmin(req) {
 
 function passwordMatches(candidate) {
   if (!adminPassword) return false;
-  const salt = 'mare-admin-password';
+  const salt = 'brldev-admin-password';
   const expected = createHmac('sha256', salt).update(adminPassword).digest();
   const received = createHmac('sha256', salt).update(String(candidate ?? '')).digest();
   return timingSafeEqual(received, expected);
@@ -443,12 +442,6 @@ const ordersLimiter = createRateLimiter({
   max: 120,
   message: 'Muitas consultas de pedido. Aguarde um instante.',
 });
-const demoPayLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 30,
-  message: 'Muitas tentativas de pagamento. Aguarde alguns minutos.',
-});
-
 // ---------- App ----------
 
 const app = express();
@@ -488,9 +481,9 @@ app.get('/api/store', (req, res) => {
     tagline: store.tagline,
     currency: store.currency,
     shipping,
-    payment_mode: gateway,
     ...(mpAccessToken && { public_key: mpPublicKey }),
     products,
+    services,
   });
 });
 
@@ -569,77 +562,83 @@ app.post('/api/checkout', checkoutLimiter, asyncRoute(async (req, res) => {
   if (customerResult.error) return res.status(400).json({ error: customerResult.error });
   const customer = customerResult.customer;
 
+  const orderTotals = totals(items);
+  if (orderTotals.total_cents > 0 && !mpAccessToken) {
+    return res.status(503).json({ error: 'Pagamento indisponível no momento. Tente novamente mais tarde.' });
+  }
+
   const order = {
     id: randomUUID(),
     created_at: new Date().toISOString(),
     status: 'pending',
-    mode: gateway,
+    mode: 'mercadopago',
     customer,
     items,
-    ...totals(items),
+    ...orderTotals,
   };
   orders[order.id] = order;
-  await saveOrders();
 
-  if (gateway === 'demo') {
-    return res.json({ url: `/checkout.html?order=${order.id}`, order_id: order.id });
+  if (order.total_cents === 0) {
+    markPaid(order);
+    await saveOrders();
+    return res.json({ url: `/sucesso.html?order=${order.id}`, order_id: order.id, free: true });
   }
 
-  if (gateway === 'mercadopago') {
-    try {
-      const mpItems = order.items.map((item) => ({
+  await saveOrders();
+
+  try {
+    const mpItems = order.items
+      .filter((item) => item.price_cents > 0)
+      .map((item) => ({
         title: item.name,
         quantity: item.qty,
         unit_price: (item.price_cents / 100).toFixed(2),
       }));
 
-      if (order.shipping_cents > 0) {
-        mpItems.push({
-          title: 'Frete padrão',
-          quantity: 1,
-          unit_price: (order.shipping_cents / 100).toFixed(2),
-        });
-      }
-
-      const mpOrder = await mpRequest('/v1/orders', {
-        method: 'POST',
-        idempotencyKey: order.id,
-        body: JSON.stringify({
-          type: 'online',
-          processing_mode: 'manual',
-          total_amount: (order.total_cents / 100).toFixed(2),
-          external_reference: order.id,
-          payer: mpPayer(customer),
-          items: mpItems,
-          config: {
-            statement_descriptor: String(store.statement_descriptor || store.name || 'MARE').slice(0, 50),
-            online: {
-              success_url: `${baseUrl}/sucesso.html?order=${order.id}`,
-              failure_url: `${baseUrl}/?cancelado=1`,
-              pending_url: `${baseUrl}/sucesso.html?order=${order.id}`,
-              ...(baseUrl.startsWith('https://') ? { auto_return: 'approved' } : {}),
-              ...(mp3ds
-                ? { transaction_security: { validation: 'on_fraud_risk', liability_shift: 'required' } }
-                : {}),
-            },
-          },
-        }),
+    if (order.shipping_cents > 0) {
+      mpItems.push({
+        title: 'Frete padrão',
+        quantity: 1,
+        unit_price: (order.shipping_cents / 100).toFixed(2),
       });
-
-      order.mp_order_id = mpOrder.id;
-      await saveOrders();
-
-      const checkoutUrl = mpOrder.checkout_url;
-      if (!checkoutUrl) throw new Error('order sem URL de checkout');
-
-      return res.json({ url: checkoutUrl, order_id: order.id });
-    } catch (error) {
-      console.error('[mercadopago]', error.message);
-      return res.status(502).json({ error: 'Não foi possível iniciar o pagamento. Tente novamente.' });
     }
-  }
 
-  return res.status(500).json({ error: 'Gateway de pagamento não configurado.' });
+    const mpOrder = await mpRequest('/v1/orders', {
+      method: 'POST',
+      idempotencyKey: order.id,
+      body: JSON.stringify({
+        type: 'online',
+        processing_mode: 'manual',
+        total_amount: (order.total_cents / 100).toFixed(2),
+        external_reference: order.id,
+        payer: mpPayer(customer),
+        items: mpItems,
+        config: {
+          statement_descriptor: String(store.statement_descriptor || store.name || 'BRLDEV').slice(0, 50),
+          online: {
+            success_url: `${baseUrl}/sucesso.html?order=${order.id}`,
+            failure_url: `${baseUrl}/?cancelado=1`,
+            pending_url: `${baseUrl}/sucesso.html?order=${order.id}`,
+            ...(baseUrl.startsWith('https://') ? { auto_return: 'approved' } : {}),
+            ...(mp3ds
+              ? { transaction_security: { validation: 'on_fraud_risk', liability_shift: 'required' } }
+              : {}),
+          },
+        },
+      }),
+    });
+
+    order.mp_order_id = mpOrder.id;
+    await saveOrders();
+
+    const checkoutUrl = mpOrder.checkout_url;
+    if (!checkoutUrl) throw new Error('order sem URL de checkout');
+
+    return res.json({ url: checkoutUrl, order_id: order.id });
+  } catch (error) {
+    console.error('[mercadopago]', error.message);
+    return res.status(502).json({ error: 'Não foi possível iniciar o pagamento. Tente novamente.' });
+  }
 }));
 
 app.get('/api/orders/:id', ordersLimiter, asyncRoute(async (req, res) => {
@@ -667,20 +666,6 @@ app.get('/api/orders/:id', ordersLimiter, asyncRoute(async (req, res) => {
   res.json(publicOrder(order));
 }));
 
-// Pagamento simulado do modo demo — inativo quando há gateway configurado.
-app.post('/api/demo/pay', demoPayLimiter, asyncRoute(async (req, res) => {
-  const order = orders[String(req.body?.order ?? '')];
-  if (!order || order.mode !== 'demo') return res.status(404).json({ error: 'Pedido não encontrado.' });
-
-  if (order.status !== 'paid') {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    markPaid(order);
-    await saveOrders();
-  }
-
-  res.json({ ok: true });
-}));
-
 app.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 
 // Tratador de erros: garante resposta JSON e mantém o processo vivo.
@@ -695,21 +680,20 @@ function productionWarnings() {
   const warnings = [];
   const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(baseUrl);
 
-  if (gateway === 'demo') {
-    warnings.push('Nenhum MERCADO_PAGO_ACCESS_TOKEN definido — rodando em modo demo (nada é cobrado).');
-  } else {
-    if (!baseUrl.startsWith('https://')) {
-      warnings.push('BASE_URL não é HTTPS — o Mercado Pago descarta back_urls e o cookie do painel não usará Secure.');
-    }
-    if (isLocal) {
-      warnings.push('BASE_URL aponta para localhost — em produção use o domínio público HTTPS.');
-    }
-    if (mpSandbox) {
-      warnings.push('MERCADO_PAGO_SANDBOX=true — use false com credenciais de produção.');
-    }
-    if (!mpWebhookSecret) {
-      warnings.push('MERCADO_PAGO_WEBHOOK_SECRET vazio — o webhook aceitará notificações sem validar a assinatura.');
-    }
+  if (!mpAccessToken) {
+    warnings.push('Nenhum MERCADO_PAGO_ACCESS_TOKEN definido — o checkout de pedidos pagos está desativado.');
+  }
+  if (!baseUrl.startsWith('https://')) {
+    warnings.push('BASE_URL não é HTTPS — o Mercado Pago descarta back_urls e o cookie do painel não usará Secure.');
+  }
+  if (isLocal) {
+    warnings.push('BASE_URL aponta para localhost — em produção use o domínio público HTTPS.');
+  }
+  if (mpSandbox) {
+    warnings.push('MERCADO_PAGO_SANDBOX=true — use false com credenciais de produção.');
+  }
+  if (!mpWebhookSecret) {
+    warnings.push('MERCADO_PAGO_WEBHOOK_SECRET vazio — o webhook aceitará notificações sem validar a assinatura.');
   }
   if (!adminPassword) {
     warnings.push('ADMIN_PASSWORD vazio — o painel /admin está desativado.');
@@ -722,10 +706,7 @@ function productionWarnings() {
 }
 
 app.listen(port, () => {
-  const label = {
-    mercadopago: mpSandbox ? 'Mercado Pago (sandbox)' : 'Mercado Pago (produção)',
-    demo: 'demo (sem gateway configurado)',
-  }[gateway];
+  const label = mpSandbox ? 'Mercado Pago (sandbox)' : 'Mercado Pago (produção)';
   console.log(`${store.name} no ar em ${baseUrl} — pagamento: ${label}`);
   for (const warning of productionWarnings()) console.warn(`[config] ${warning}`);
 });

@@ -1,9 +1,9 @@
 {
-  "name": "mare-store",
+  "name": "brldev-store",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "MARÉ — loja com checkout integrado (Mercado Pago Checkout Pro e modo demo)",
+  "description": "BRL.dev — loja com checkout integrado (Mercado Pago Checkout Pro)",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Design e Desenvolvimento">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece6db"/>
+      <stop offset="1" stop-color="#e0d9cb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="44%" r="46%">
+      <stop offset="0" stop-color="#f3eee4"/>
+      <stop offset="1" stop-color="#f3eee4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="470" r="310" fill="#ddd5c6"/>
+  <circle cx="400" cy="460" r="310" fill="url(#halo)"/>
+  <ellipse cx="400" cy="770" rx="220" ry="32" fill="#c6bcaa" opacity=".6" filter="url(#blur)"/>
+  <g stroke-linejoin="round">
+    <rect x="165" y="250" width="470" height="340" rx="24" fill="#2f3437" stroke="#1b1f21" stroke-width="7"/>
+    <rect x="195" y="285" width="140" height="270" rx="10" fill="#3a4043" stroke="#1b1f21" stroke-width="4"/>
+    <rect x="355" y="285" width="250" height="120" rx="10" fill="#ff6b35"/>
+    <path d="M355 440 H605 M355 475 H560 M355 510 H590" stroke="#ece7dd" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="230" cy="320" r="16" fill="#ff6b35"/>
+    <path d="M210 370 H320 M210 400 H285 M210 430 H305" stroke="#ece7dd" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+    <path d="M355 590 V650 M445 590 V650" stroke="#1b1f21" stroke-width="8"/>
+    <rect x="315" y="650" width="170" height="24" rx="12" fill="#2f3437" stroke="#1b1f21" stroke-width="7"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".05"/>
+</svg>

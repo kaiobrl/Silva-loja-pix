@@ -1,6 +1,6 @@
 // language: JavaScript, file: public/js/success.js, runtime: browser
-const CART_KEY = 'mare-cart-v1';
-const PENDING_KEY = 'mare-pending-order-v1';
+const CART_KEY = 'brldev-cart-v1';
+const PENDING_KEY = 'brldev-pending-order-v1';
 const params = new URLSearchParams(window.location.search);
 const orderId = params.get('order');
 const paymentId = params.get('payment_id');
@@ -74,7 +74,7 @@ function render(order) {
     els.mark.setAttribute('d', 'M14.5 24.5l6.5 6.5 12.5-14');
     els.label.textContent = 'Pedido confirmado';
     els.title.textContent = 'Pagamento aprovado.';
-    els.text.textContent = 'Obrigado. Seu pedido entrou na fila de separação — guarde o número abaixo.';
+    els.text.textContent = 'Obrigado. Seu pedido entrou na fila de atendimento — guarde o número abaixo.';
     try {
       localStorage.removeItem(CART_KEY);
       localStorage.removeItem(PENDING_KEY);

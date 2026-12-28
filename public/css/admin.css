@@ -1,4 +1,4 @@
-/* MARÉ — painel administrativo */
+/* BRL.dev — painel administrativo */
 .admin-body {
   min-height: 100dvh;
   display: flex;
@@ -24,7 +24,7 @@
   font-family: var(--display);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: .2em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   text-decoration: none;
 }

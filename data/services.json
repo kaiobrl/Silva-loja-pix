@@ -1,0 +1,37 @@
+[
+  {
+    "id": "site-institucional-simples",
+    "name": "Site Institucional Simples",
+    "description": "Presença digital direta: até 5 páginas, layout responsivo, formulário de contato e otimização básica para buscas.",
+    "price_min_cents": 120000,
+    "price_max_cents": 600000
+  },
+  {
+    "id": "site-profissional-institucional",
+    "name": "Site Profissional/Institucional",
+    "description": "Site completo com identidade visual sob medida, blog, portfólio, integrações e performance otimizada.",
+    "price_min_cents": 300000,
+    "price_max_cents": 1500000
+  },
+  {
+    "id": "ecommerce-basico",
+    "name": "E-commerce Básico",
+    "description": "Loja virtual pronta para vender: catálogo, carrinho, checkout com pagamento online e painel de pedidos.",
+    "price_min_cents": 800000,
+    "price_max_cents": 4000000
+  },
+  {
+    "id": "ecommerce-avancado",
+    "name": "E-commerce Avançado",
+    "description": "Plataforma sob medida com múltiplos meios de pagamento, frete calculado, gestão de estoque, cupons e integrações.",
+    "price_min_cents": 3000000,
+    "price_max_cents": 8000000
+  },
+  {
+    "id": "landing-page",
+    "name": "Landing Page",
+    "description": "Página única de alta conversão para campanhas, com copy persuasiva, formulário e integração de anúncios.",
+    "price_min_cents": 150000,
+    "price_max_cents": 800000
+  }
+]

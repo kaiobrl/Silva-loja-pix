@@ -1,13 +1,15 @@
 // language: JavaScript, file: public/js/store.js, runtime: browser
-const CART_KEY = 'mare-cart-v1';
-const CUSTOMER_KEY = 'mare-customer-v1';
-const PENDING_KEY = 'mare-pending-order-v1';
+const CART_KEY = 'brldev-cart-v1';
+const CUSTOMER_KEY = 'brldev-customer-v1';
+const PENDING_KEY = 'brldev-pending-order-v1';
 const PENDING_TTL = 24 * 60 * 60 * 1000;
 const MAX_QTY = 10;
 
 const refs = {
   grid: document.getElementById('product-grid'),
   template: document.getElementById('product-card'),
+  servicesGrid: document.getElementById('services-grid'),
+  serviceTemplate: document.getElementById('service-card'),
   count: document.getElementById('cart-count'),
   drawer: document.getElementById('cart-drawer'),
   overlay: document.getElementById('drawer-overlay'),
@@ -37,9 +39,14 @@ const refs = {
 let store = null;
 let cart = loadCart();
 let money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+let rangeMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 let toastTimer = null;
 
 const fmt = (cents) => money.format(cents / 100);
+const unitPriceLabel = (product) => {
+  if (product.price_cents === 0) return 'Gratuito';
+  return product.unit ? `${fmt(product.price_cents)} ${product.unit}` : fmt(product.price_cents);
+};
 
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (char) => (
@@ -210,7 +217,7 @@ function renderProducts() {
 
     node.querySelector('h3').textContent = product.name;
     node.querySelector('.card-desc').textContent = product.description;
-    node.querySelector('.price').textContent = fmt(product.price_cents);
+    node.querySelector('.price').textContent = product.price_label || fmt(product.price_cents);
 
     const addButton = node.querySelector('.add');
     addButton.dataset.id = product.id;
@@ -222,6 +229,26 @@ function renderProducts() {
   refs.grid.appendChild(fragment);
 }
 
+function renderServices() {
+  const services = Array.isArray(store.services) ? store.services : [];
+  if (!services.length || !refs.servicesGrid || !refs.serviceTemplate) return;
+
+  const fragment = document.createDocumentFragment();
+
+  services.forEach((service, index) => {
+    const node = refs.serviceTemplate.content.cloneNode(true);
+    node.querySelector('.service-index').textContent = String(index + 1).padStart(2, '0');
+    node.querySelector('h3').textContent = service.name;
+    node.querySelector('.service-desc').textContent = service.description;
+    node.querySelector('.service-price-range').textContent =
+      `${rangeMoney.format(service.price_min_cents / 100)} a ${rangeMoney.format(service.price_max_cents / 100)}`;
+
+    fragment.appendChild(node);
+  });
+
+  refs.servicesGrid.appendChild(fragment);
+}
+
 function renderCart() {
   const lines = cartLines();
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
@@ -230,14 +257,14 @@ function renderCart() {
   refs.count.hidden = count === 0;
 
   if (!lines.length) {
-    refs.items.innerHTML = '<p class="cart-empty">Sua sacola está vazia.<br />A coleção está logo acima.</p>';
+    refs.items.innerHTML = '<p class="cart-empty">Sua sacola está vazia.<br />Os serviços estão logo acima.</p>';
   } else {
     refs.items.innerHTML = lines.map(({ product, qty }) => `
       <div class="cart-line" data-id="${product.id}">
         <img src="${product.image}" alt="${escapeHtml(product.name)}" />
         <div>
           <h3>${escapeHtml(product.name)}</h3>
-          <p class="unit">${fmt(product.price_cents)}</p>
+          <p class="unit">${unitPriceLabel(product)}</p>
           <div class="qty">
             <button type="button" data-action="dec" aria-label="Diminuir ${escapeHtml(product.name)}">−</button>
             <span>${qty}</span>
@@ -409,7 +436,7 @@ async function startCheckout(event) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Falha ao iniciar o checkout.');
-    if (data.order_id && store.payment_mode === 'mercadopago') savePendingOrder(data.order_id);
+    if (data.order_id) savePendingOrder(data.order_id);
     window.location.assign(data.url);
   } catch (error) {
     toast(error.message || 'Falha ao iniciar o checkout.');
@@ -462,20 +489,23 @@ async function boot() {
     if (!response.ok) throw new Error('store unavailable');
     store = await response.json();
   } catch {
-    refs.grid.innerHTML = '<p class="empty-state">Não foi possível carregar a coleção. Atualize a página.</p>';
+    refs.grid.innerHTML = '<p class="empty-state">Não foi possível carregar os serviços. Atualize a página.</p>';
     return;
   }
 
   money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: store.currency || 'BRL' });
+  rangeMoney = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: store.currency || 'BRL',
+    maximumFractionDigits: 0,
+  });
   pruneCart();
   renderProducts();
+  renderServices();
   renderCart();
   bindEvents();
 
-  refs.note.textContent = {
-    demo: 'Modo demonstração — nenhum valor será cobrado.',
-    mercadopago: 'Pagamento seguro via Mercado Pago.',
-  }[store.payment_mode] ?? 'Pagamento seguro.';
+  refs.note.textContent = 'Pagamento seguro via Mercado Pago.';
 
   if (new URLSearchParams(window.location.search).has('cancelado')) {
     toast('Pagamento cancelado — sua sacola continua aqui.');
